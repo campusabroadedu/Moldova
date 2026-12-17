@@ -176,6 +176,25 @@ section.alt{background:var(--cream);}
 
 footer{background:var(--ink); color:#aebccb; padding:34px 0; text-align:center; font-size:13.5px;}
 footer a{color:#fff; font-weight:700; text-decoration:none;}
+
+/* POPUP */
+.pop-overlay{position:fixed; inset:0; z-index:1000; background:rgba(8,20,34,.62); display:flex; align-items:center; justify-content:center; padding:16px; opacity:0; visibility:hidden; transition:opacity .3s, visibility .3s;}
+.pop-overlay.open{opacity:1; visibility:visible;}
+.pop-box{position:relative; width:100%; max-width:440px; max-height:94vh; overflow:auto; background:var(--paper); color:var(--ink); border-radius:20px; padding:32px 28px 26px; box-shadow:0 30px 70px -20px rgba(0,0,0,.55); transform:translateY(24px) scale(.97); transition:transform .3s;}
+.pop-overlay.open .pop-box{transform:none;}
+.pop-box::before{content:""; position:absolute; left:0; right:0; top:0; height:6px; border-radius:20px 20px 0 0; background:linear-gradient(90deg,var(--blue),var(--teal),var(--coral));}
+.pop-close{position:absolute; top:12px; right:12px; width:34px; height:34px; border:none; border-radius:50%; background:var(--cream); color:var(--ink); font-size:20px; line-height:1; cursor:pointer;}
+.pop-close:hover{background:var(--line);}
+.pop-badge{display:inline-block; background:rgba(255,106,61,.12); color:var(--coral); font-weight:700; font-size:12px; padding:5px 12px; border-radius:30px; margin-bottom:12px;}
+.pop-box h3{font-size:22px; line-height:1.25; margin-bottom:6px;}
+.pop-box p.pop-sub{color:var(--muted); font-size:14px; margin-bottom:16px;}
+.pop-box .f-field{margin-bottom:12px;}
+.pop-box .f-field label{display:block; font-size:13px; font-weight:600; margin-bottom:5px;}
+.pop-box .f-field input{width:100%; padding:12px 14px; border-radius:10px; border:1.5px solid var(--line); background:var(--cream); color:var(--ink); font-family:'Inter'; font-size:14.5px;}
+.pop-box .f-field input:focus{outline:none; border-color:var(--blue);}
+.pop-submit{width:100%; border:none; cursor:pointer; background:var(--coral); color:#fff; font-weight:700; font-size:15px; padding:13px; border-radius:30px; font-family:'Inter';}
+.pop-submit:hover{filter:brightness(1.07);}
+.pop-skip{display:block; margin:12px auto 0; background:none; border:none; color:var(--muted); font-size:13px; cursor:pointer; text-decoration:underline;}
 </style>
 </head>
 <body>
@@ -518,6 +537,57 @@ function submitUSMFForm(){
     Authorized Admission Partner — Nicolae Testemitanu State University of Medicine and Pharmacy, Moldova &middot; Est. 1945
   </div>
 </footer>
+
+
+<!-- POPUP -->
+<div class="pop-overlay" id="popOverlay" role="dialog" aria-modal="true" aria-labelledby="popTitle" aria-hidden="true">
+  <div class="pop-box">
+    <button type="button" class="pop-close" id="popClose" aria-label="Close">&times;</button>
+    <span class="pop-badge">🎓 MBBS in Moldova · USMF</span>
+    <h3 id="popTitle">Get Free Counselling for MBBS Admission</h3>
+    <p class="pop-sub">Share your details and our admissions team will message you on WhatsApp.</p>
+    <div id="popMsg" class="form-msg"></div>
+    <div class="f-field"><label for="p-name">Full Name *</label><input id="p-name" type="text" placeholder="Your full name" autocomplete="name"></div>
+    <div class="f-field"><label for="p-phone">Phone / WhatsApp *</label><input id="p-phone" type="tel" placeholder="e.g. +91 98765 43210" autocomplete="tel"></div>
+    <button type="button" class="pop-submit" id="popSubmit">Chat on WhatsApp →</button>
+    <button type="button" class="pop-skip" id="popSkip">Maybe later</button>
+  </div>
+</div>
+<script>
+(function(){
+  var ov = document.getElementById('popOverlay');
+  var shown = false, DELAY = 6000; // ms before auto-open
+  function seen(){ try{ return sessionStorage.getItem('popSeen')==='1'; }catch(e){ return false; } }
+  function mark(){ try{ sessionStorage.setItem('popSeen','1'); }catch(e){} }
+  function openPop(){
+    if(shown || seen()) return;
+    shown = true;
+    ov.classList.add('open'); ov.setAttribute('aria-hidden','false');
+    setTimeout(function(){ document.getElementById('p-name').focus(); }, 300);
+  }
+  function closePop(){
+    ov.classList.remove('open'); ov.setAttribute('aria-hidden','true'); mark();
+  }
+  window.openUSMFPopup = function(){ shown=false; try{sessionStorage.removeItem('popSeen');}catch(e){} openPop(); };
+  setTimeout(openPop, DELAY);
+  document.addEventListener('mouseout', function(e){
+    if(!e.relatedTarget && e.clientY <= 0) openPop(); // exit intent (desktop)
+  });
+  document.getElementById('popClose').onclick = closePop;
+  document.getElementById('popSkip').onclick = closePop;
+  ov.addEventListener('click', function(e){ if(e.target===ov) closePop(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && ov.classList.contains('open')) closePop(); });
+  document.getElementById('popSubmit').onclick = function(){
+    var n = document.getElementById('p-name').value.trim();
+    var p = document.getElementById('p-phone').value.trim();
+    var m = document.getElementById('popMsg');
+    if(!n || !p){ m.textContent='Please fill in your name and phone number.'; m.className='form-msg show error'; return; }
+    var t = "Hi Campus Abroad, I'm interested in USMF Moldova admissions.\nName: " + n + "\nPhone: " + p;
+    window.open('https://wa.me/919285000444?text=' + encodeURIComponent(t), '_blank');
+    closePop();
+  };
+})();
+</script>
 
 </body>
 </html>
